@@ -1,0 +1,4 @@
+%dw 2.0
+
+type auto_2da576fe_b6e5_4e36_97b0_dc54980daf42_Output_Variables_transactionId = Any
+

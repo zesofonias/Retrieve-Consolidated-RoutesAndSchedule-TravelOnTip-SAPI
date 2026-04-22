@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:http="http://www.mulesoft.org/schema/mule/http" xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd">
+	<sub-flow name="TravelOnTip-getRoutes-implimentationSub_Flow" doc:id="2da576fe-b6e5-4e36-97b0-dc54980daf42" >
+		<http:request method="GET" doc:name="Request" doc:id="983ad93b-8058-491d-94f4-3b8c3d8d431e" config-ref="HTTP_Request_configuration" path="/TravelOnTipExternalSystem/schedules">
+			<http:headers ><![CDATA[#[output application/java
+---
+{
+	"transactionId" : vars.transactionId
+}]]]></http:headers>
+		</http:request>
+	</sub-flow>
+</mule>

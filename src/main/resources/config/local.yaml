@@ -1,0 +1,9 @@
+http:
+  listner:
+    host: "localhost"
+    port: "9083"
+  requester:
+    host: "localhost"
+    port: "9081"
+    routesPath: "/TravelOnTipExternalSystem/routes"
+    schedulesPath: "/TravelOnTipExternalSystem/schedules"

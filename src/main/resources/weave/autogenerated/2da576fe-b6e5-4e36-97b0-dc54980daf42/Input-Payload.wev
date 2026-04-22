@@ -1,0 +1,4 @@
+%dw 2.0
+
+type auto_2da576fe_b6e5_4e36_97b0_dc54980daf42_Input_Payload = Array<{  destinationLocation: {    locationCode: String,     _?: Any  },   originLocation: {    locationCode: String,     _?: Any  },   _?: Any}>
+

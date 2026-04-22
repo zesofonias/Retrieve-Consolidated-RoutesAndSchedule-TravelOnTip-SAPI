@@ -1,17 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <mule xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:apikit="http://www.mulesoft.org/schema/mule/mule-apikit" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xmlns:http="http://www.mulesoft.org/schema/mule/http" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd http://www.mulesoft.org/schema/mule/mule-apikit http://www.mulesoft.org/schema/mule/mule-apikit/current/mule-apikit.xsd http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd ">
-    <http:listener-config name="retrievetravelontiproutesandschedule-sapi-httpListenerConfig">
-        <http:listener-connection host="0.0.0.0" port="8081" />
-    </http:listener-config>
+    
     <apikit:config name="retrievetravelontiproutesandschedule-sapi-config" api="retrievetravelontiproutesandschedule-sapi.raml" outboundHeadersMapName="outboundHeaders" httpStatusVarName="httpStatus" />
-    <flow name="retrievetravelontiproutesandschedule-sapi-main">
-        <http:listener config-ref="retrievetravelontiproutesandschedule-sapi-httpListenerConfig" path="/api/*">
+    <http:listener-config name="HTTP_Listener_config" doc:name="HTTP Listener config" doc:id="b9134318-b478-4df3-8961-d93bac90929a" >
+		<http:listener-connection host="${http.listner.host}" port="${http.listner.port}" />
+	</http:listener-config>
+	<flow name="retrievetravelontiproutesandschedule-sapi-main">
+        <http:listener config-ref="HTTP_Listener_config" path="/api/*">
             <http:response statusCode="#[vars.httpStatus default 200]">
-                <http:headers>#[vars.outboundHeaders default {}]</http:headers>
+                <http:headers><![CDATA[#[vars.outboundHeaders default {}]]]></http:headers>
             </http:response>
             <http:error-response statusCode="#[vars.httpStatus default 500]">
-                <http:body>#[payload]</http:body>
-                <http:headers>#[vars.outboundHeaders default {}]</http:headers>
+                <http:body><![CDATA[#[payload]]]></http:body>
+                <http:headers><![CDATA[#[vars.outboundHeaders default {}]]]></http:headers>
             </http:error-response>
         </http:listener>
         <apikit:router config-ref="retrievetravelontiproutesandschedule-sapi-config" />
@@ -123,78 +124,28 @@ output application/json
             </on-error-propagate>
         </error-handler>
     </flow>
-    <flow name="get:\(transportType)\(transportCompany)\routes:retrievetravelontiproutesandschedule-sapi-config">
-        <ee:transform doc:name="Transform Message">
+    <sub-flow name="Initialise-Request-Variables-Sub_Flow" doc:id="5cc6bd70-5017-43e5-96bf-9b71cbc02ca9" >
+		<ee:transform doc:name="Transform Message">
             <ee:variables>
-                <ee:set-variable variableName="transportType">attributes.uriParams.'transportType'</ee:set-variable>
-                <ee:set-variable variableName="transportCompany">attributes.uriParams.'transportCompany'</ee:set-variable>
+                <ee:set-variable variableName="transportType"><![CDATA[attributes.uriParams.'transportType']]></ee:set-variable>
+                <ee:set-variable variableName="transportCompany"><![CDATA[attributes.uriParams.'transportCompany']]></ee:set-variable>
+				<ee:set-variable variableName="transactionId"><![CDATA[%dw 2.0
+output application/java
+---
+attributes.headers.transactionId]]></ee:set-variable>
             </ee:variables>
         </ee:transform>
-        <ee:transform doc:name="Transform Message">
-            <ee:message>
-                <ee:set-payload><![CDATA[%dw 2.0
-output application/json
----
-[
-  {
-    originLocation: {
-      locationCode: "BEN-SG"
-    },
-    destinationLocation: {
-      locationCode: "KLG-MY"
-    }
-  }, 
-  {
-    originLocation: {
-      locationCode: "BEN-SG"
-    },
-    destinationLocation: {
-      locationCode: "KLG-MY"
-    }
-  }
-] as Array {encoding: "UTF-8", mediaType: "application/json"}]]></ee:set-payload>
-            </ee:message>
-        </ee:transform>
+	</sub-flow>
+	<flow name="get:\(transportType)\(transportCompany)\routes:retrievetravelontiproutesandschedule-sapi-config">
+		<flow-ref doc:name="Flow Reference Initialise Request Variables Sub_Flow" doc:id="7699043d-f8c2-4949-b7cb-eaf1605a22eb" name="Initialise-Request-Variables-Sub_Flow"/>
+		<logger level="INFO" doc:name="Logger" doc:id="b565678b-816f-4f13-abd7-bd4c881820c4" message="Request Recieved for Routes TravelOnTip SAPI for TransactionId: #[vars.transactionId]"/>
+		<flow-ref doc:name="Flow Reference" doc:id="dafbff53-b5a4-4e0a-bb00-712f2293957c" name="TravelOnTip-getRoutes-implimentationSub_Flow"/>
+		<logger level="INFO" doc:name="Response Sent for Routes TravelOnTip SAPI for TransactionId: #[vars.transactionId]" doc:id="ab8d5208-dd4c-48cb-94da-fb9f0b50c852" />
     </flow>
     <flow name="get:\(transportType)\(transportCompany)\schedules:retrievetravelontiproutesandschedule-sapi-config">
-        <ee:transform doc:name="Transform Message">
-            <ee:variables>
-                <ee:set-variable variableName="transportType">attributes.uriParams.'transportType'</ee:set-variable>
-                <ee:set-variable variableName="transportCompany">attributes.uriParams.'transportCompany'</ee:set-variable>
-            </ee:variables>
-        </ee:transform>
-        <ee:transform doc:name="Transform Message">
-            <ee:message>
-                <ee:set-payload><![CDATA[%dw 2.0
-output application/json
----
-[
-  {
-    availableSeats: 20,
-    departureDateTime: "2019-04-30T16:41:41.090Z",
-    travelRoute: {
-      destinationLocation: {
-        locationCode: "KLG-MY"
-      },
-      originLocation: {
-        locationCode: "BEN-SG"
-      }
-    }
-  }, 
-  {
-    availableSeats: 30,
-    departureDateTime: "2019-04-30T16:41:41.090Z",
-    travelRoute: {
-      destinationLocation: {
-        locationCode: "KLG-MY"
-      },
-      originLocation: {
-        locationCode: "BL-SG"
-      }
-    }
-  }
-] as Array {encoding: "UTF-8", mediaType: "application/json"}]]></ee:set-payload>
-            </ee:message>
-        </ee:transform>
+		<flow-ref doc:name="Flow Reference Initialise Request Variables Sub_Flow" doc:id="0aad81b9-1ac2-4414-acbb-92fa780d71bd" name="Initialise-Request-Variables-Sub_Flow"/>
+		<logger level="INFO" doc:name="Request Recieved for Schedules TravelOnTip SAPI for TransactionId: #[vars.transactionId]" doc:id="054aebd1-3729-4c21-9429-8b12a6d5090f" />
+		<flow-ref doc:name="Flow Reference" doc:id="2b1ec5a1-fbf6-4874-8d2f-53799dddf47b" name="TravelOnTip-getSchedules-implimentationSub_Flow"/>
+		<logger level="INFO" doc:name="Response Sent for Schedules TravelOnTip SAPI for TransactionId: #[vars.transactionId]" doc:id="7c503fe9-3fa7-4ee1-8b7d-37883fc03280" />
     </flow>
 </mule>
